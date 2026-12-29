@@ -2,26 +2,42 @@ name: n8n-sqlite
 
 services:
   n8n:
-    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:?define N8N_VERSION}
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-latest}
     restart: unless-stopped
-    # Sin "ports": el proxy de Dokploy publica el servicio con HTTPS
+
     expose:
       - "5678"
+
     environment:
+      # Base de datos
+      DB_TYPE: sqlite
+
+      # Administrador
       N8N_INSTANCE_OWNER_MANAGED_BY_ENV: "true"
       N8N_INSTANCE_OWNER_EMAIL: ${N8N_ADMIN_EMAIL:?define N8N_ADMIN_EMAIL}
       N8N_INSTANCE_OWNER_FIRST_NAME: Admin
       N8N_INSTANCE_OWNER_LAST_NAME: Maplenet
       N8N_INSTANCE_OWNER_PASSWORD_HASH: ${N8N_ADMIN_PASSWORD_HASH:?define N8N_ADMIN_PASSWORD_HASH}
+
+      # Seguridad
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?define N8N_ENCRYPTION_KEY}
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+
+      # Dominio y proxy
       N8N_HOST: ${N8N_DOMAIN:?define N8N_DOMAIN}
+      N8N_PORT: "5678"
       N8N_PROTOCOL: https
       N8N_PROXY_HOPS: "1"
+      N8N_EDITOR_BASE_URL: https://${N8N_DOMAIN}/
       WEBHOOK_URL: https://${N8N_DOMAIN}/
+
+      # Zona horaria Bolivia
       GENERIC_TIMEZONE: America/La_Paz
       TZ: America/La_Paz
+
     volumes:
       - n8n_data:/home/node/.n8n
 
 volumes:
   n8n_data:
+    driver: local
